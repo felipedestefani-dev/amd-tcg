@@ -975,11 +975,10 @@
         rowsError = again.error;
       }
       if (setError || rowsError || !rows) return;
-      const local = shop.products.slice();
       for (const set of sets || []) {
         if (!shop.sets.some((item) => item.id === set.id)) shop.sets.push({ id: set.id, name: set.name, code: set.code });
       }
-      shop.products = (rows.length ? rows : []).map((product) => ({
+      shop.products = rows.map((product) => ({
         id: product.id,
         kind: String(product.id).startsWith("me6-") ? "presale" : product.kind,
         name: product.name,
@@ -992,11 +991,7 @@
         qty: product.qty,
         price: Number(product.price),
         image: product.image || "",
-      }));
-      const seen = new Set(shop.products.map((product) => product.id));
-      for (const product of local) {
-        if (!seen.has(product.id)) shop.products.push(product);
-      }
+      })).filter((product) => onOrder(product) || Number(product.qty) > 0);
       remote = true;
     } catch (error) {
       console.warn("Supabase indisponível, usando a vitrine local.", error);
